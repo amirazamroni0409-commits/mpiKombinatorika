@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekspedisi Samudra Kombinatorika - Game Edukasi Matematika</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel Decorative untuk nuansa maritim klasik & Plus Jakarta Sans untuk keterbacaan materi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --ocean-deep: #07192d;
+            --ocean-mid: #0e345a;
+            --ocean-light: #1b6ca8;
+            --parchment: #f9f1df;
+            --parchment-dark: #e8d8b5;
+            --gold-accent: #f59e0b;
+            --ink-dark: #2c1e16;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(180deg, #07192d 0%, #0d2b49 50%, #13406b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-pirate {
+            font-family: 'Cinzel Decorative', cursive;
+        }
+
+        /* Animasi Ombak Laut */
+        .ocean-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 140px;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background-repeat: repeat-x;
+            background-position: 0 bottom;
+            transform-origin: center bottom;
+        }
+
+        .wave-1 {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,120.22,192.39,105.7,237.76,95,280.14,64.11,321.39,56.44Z' fill='%230b2948' fill-opacity='0.6'/%3E%3C/svg%3E");
+            animation: waveMove 14s linear infinite;
+        }
+
+        .wave-2 {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,40 C300,110 600,-20 900,50 C1050,85 1150,60 1200,40 L1200,120 L0,120 Z' fill='%23124373' fill-opacity='0.5'/%3E%3C/svg%3E");
+            animation: waveMove 9s linear infinite reverse;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Gulungan Perkamen */
+        .parchment-box {
+            background-color: var(--parchment);
+            background-image: radial-gradient(circle at top left, rgba(255,255,255,0.6), transparent 60%),
+                              linear-gradient(to bottom, rgba(212, 184, 134, 0.2), rgba(184, 147, 88, 0.3));
+            color: var(--ink-dark);
+            border: 4px solid #b48a4e;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 0 25px rgba(168, 128, 68, 0.35);
+            border-radius: 1rem;
+        }
+
+        /* Animasi Kapal & Monster */
+        @keyframes shipFloat {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        @keyframes monsterFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-12px) scale(1.03); }
+        }
+
+        .animate-ship {
+            animation: shipFloat 3.5s ease-in-out infinite;
+        }
+
+        .animate-monster {
+            animation: monsterFloat 4s ease-in-out infinite;
+        }
+
+        /* Efek Getar saat Terkena Serangan */
+        @keyframes shakeDamage {
+            0%, 100% { transform: translateX(0); filter: brightness(1); }
+            20% { transform: translateX(-12px) rotate(-4deg); filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(5); }
+            40% { transform: translateX(12px) rotate(4deg); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+
+        .damage-hit {
+            animation: shakeDamage 0.55s ease-in-out;
+        }
+
+        /* Peluru Meriam */
+        .cannonball {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: radial-gradient(circle at 30% 30%, #64748b, #0f172a);
+            border-radius: 50%;
+            box-shadow: 0 0 15px #f59e0b, 0 0 30px #ef4444;
+            z-index: 30;
+            pointer-events: none;
+            transition: all 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* Tombol Bergaya Game */
+        .btn-nautical {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            border: 2px solid #fef3c7;
+            color: #1e1b18;
+            font-weight: 800;
+            box-shadow: 0 4px 0 #92400e, 0 8px 15px rgba(0,0,0,0.35);
+            transition: all 0.15s ease;
+        }
+        .btn-nautical:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 6px 0 #92400e, 0 12px 20px rgba(0,0,0,0.4);
+        }
+        .btn-nautical:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #92400e;
+        }
+        .btn-nautical:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(0.6);
+        }
+
+        .btn-ocean {
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+            border: 2px solid #bae6fd;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 4px 0 #0c4a6e, 0 8px 15px rgba(0,0,0,0.3);
+            transition: all 0.15s ease;
+        }
+        .btn-ocean:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+        .btn-ocean:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0c4a6e;
+        }
+
+        /* Pola Peta Titik-Titik */
+        .map-path {
+            stroke-dasharray: 10, 10;
+            animation: dashMove 20s linear infinite;
+        }
+        @keyframes dashMove {
+            to { stroke-dashoffset: -200; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07192d;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 4px;
+        }
+
+        /* Print Styles untuk Sertifikat */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-print-area, #certificate-print-area * {
+                visibility: visible;
+            }
+            #certificate-print-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 20px;
+                background: #fffdf7 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between">
+
+    <!-- Background Ombak & Bintang -->
+    <div class="fixed inset-0 pointer-events-none z-0 opacity-40" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 45px 45px;"></div>
+    <div class="ocean-bg">
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="relative z-20 bg-slate-950/80 backdrop-blur-md border-b border-amber-500/30 px-4 py-3 shadow-lg no-print">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo / Judul -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('hub')">
+                <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 text-xl shadow-md border-2 border-amber-200">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <div>
+                    <h1 class="font-pirate text-base sm:text-xl text-amber-400 tracking-wide leading-tight">Samudra Kombinatorika</h1>
+                    <p class="text-xs text-sky-300 hidden sm:block">Ekspedisi Matematika Kelas XII / SMA</p>
+                </div>
+            </div>
+
+            <!-- Info Kapten & Kontrol -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="header-player-badge" class="hidden items-center gap-2 bg-slate-800/90 border border-sky-500/40 px-3 py-1.5 rounded-full text-xs sm:text-sm">
+                    <i class="fa-solid fa-dharmachakra text-amber-400"></i>
+                    <span id="header-player-name" class="font-bold text-white">Kapten</span>
+                    <span class="text-slate-400">|</span>
+                    <span id="header-player-class" class="text-sky-300 font-semibold">Kelas</span>
+                </div>
+
+                <!-- Tombol Peta Utama -->
+                <button id="btn-home-nav" onclick="app.navigate('hub')" class="hidden bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-map"></i> <span class="hidden sm:inline">Peta Utama</span>
+                </button>
+
+                <!-- Tombol Audio Mute/Unmute -->
+                <button id="btn-audio-toggle" onclick="audioEngine.toggleMute()" title="Suara Efek" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 w-9 h-9 rounded-xl flex items-center justify-center transition">
+                    <i id="audio-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main id="app-container" class="relative z-10 flex-grow max-w-6xl w-full mx-auto px-4 py-6 pb-28">
+        <!-- Konten dirender secara dinamis oleh JS -->
+    </main>
+
+    <!-- Notifikasi Toast / Message Box (Pengganti alert) -->
+    <div id="toast-box" class="fixed top-20 right-4 z-50 max-w-sm transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border-2 border-amber-400 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400 text-xl"></i>
+            <p id="toast-message" class="text-sm font-medium"></p>
+        </div>
+    </div>
+
+    <!-- Modal Tujuan Pembelajaran -->
+    <div id="modal-tujuan" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="parchment-box max-w-2xl w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="app.closeModal('modal-tujuan')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-amber-900/20 hover:bg-amber-900/30 text-amber-950 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4 border-b-2 border-amber-800/30 pb-3">
+                <div class="w-12 h-12 rounded-xl bg-amber-800 text-amber-100 flex items-center justify-center text-2xl shadow">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Kompas Ekspedisi</span>
+                    <h2 class="font-pirate text-xl sm:text-2xl font-bold text-amber-950">Tujuan Pembelajaran</h2>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base leading-relaxed text-amber-950">
+                <div class="bg-amber-900/10 p-4 rounded-xl border border-amber-800/20">
+                    <h3 class="font-bold text-amber-900 mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-anchor"></i> Capaian Pembelajaran Umum:
+                    </h3>
+                    <p>Peserta didik mampu memahami, menganalisis, dan menerapkan konsep <strong>Kaidah Pencacahan, Permutasi, dan Kombinasi</strong> dalam menyelesaikan berbagai permasalahan kontekstual secara logis dan sistematis.</p>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-amber-900 mb-2">Setelah menaklukkan seluruh pulau di Samudra Kombinatorika, kamu diharapkan mampu:</h3>
+                    <ul class="space-y-2.5">
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <span><strong>Pulau Pencacahan:</strong> Membedakan penggunaan <em>Aturan Penjumlahan</em> dan <em>Aturan Perkalian</em> serta menghitung nilai <em>Notasi Faktorial</em> dengan tepat.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-full bg-sky-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <span><strong>Selat Permutasi:</strong> Menentukan banyaknya susunan objek yang memperhatikan urutan, baik permutasi unsur berbeda, permutasi dengan unsur yang sama, maupun permutasi siklis (melingkar).</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-full bg-purple-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <span><strong>Palung Kombinasi:</strong> Menentukan banyaknya pilihan objek tanpa memperhatikan urutan serta membedakan kasus permutasi dan kombinasi dalam masalah sehari-hari.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-full bg-amber-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <span><strong>Evaluasi & Refleksi:</strong> Mengevaluasi pemahaman diri melalui simulasi <em>Try Out</em> dan merefleksikan strategi pemecahan masalah yang telah dipelajari.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-6 text-right">
+                <button onclick="app.closeModal('modal-tujuan')" class="btn-nautical px-6 py-2.5 rounded-xl text-sm">
+                    Siap Berlayar! <i class="fa-solid fa-ship ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Utama Game -->
+    <script>
+        /**
+         * 1. SOUND ENGINE (Web Audio API - Tanpa File Eksternal)
+         */
+        const audioEngine = {
+            ctx: null,
+            muted: false,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            toggleMute() {
+                this.muted = !this.muted;
+                const icon = document.getElementById('audio-icon');
+                icon.className = this.muted ? 'fa-solid fa-volume-xmark text-rose-400' : 'fa-solid fa-volume-high';
+                app.showToast(this.muted ? 'Suara dimatikan' : 'Suara diaktifkan', 'info');
+            },
+            playClick() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(780, this.ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            },
+            playCannon() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                // Ledakan meriam rendah + nada kemenangan singkat
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(35, this.ctx.currentTime + 0.45);
+                gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.45);
+
+                // Ting!
+                setTimeout(() => {
+                    if (this.muted || !this.ctx) return;
+                    const osc2 = this.ctx.createOscillator();
+                    const gain2 = this.ctx.createGain();
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(660, this.ctx.currentTime);
+                    osc2.frequency.setValueAtTime(880, this.ctx.currentTime + 0.1);
+                    gain2.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.3);
+                    osc2.connect(gain2);
+                    gain2.connect(this.ctx.destination);
+                    osc2.start();
+                    osc2.stop(this.ctx.currentTime + 0.3);
+                }, 250);
+            },
+            playDamage() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(190, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(85, this.ctx.currentTime + 0.35);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.35);
+            },
+            playVictory() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.12);
+                    gain.gain.setValueAtTime(0.18, this.ctx.currentTime + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.12 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + idx * 0.12);
+                    osc.stop(this.ctx.currentTime + idx * 0.12 + 0.35);
+                });
+            }
+        };
+
+        /**
+         * 2. DATABASE MATERI, MONSTER, SOAL LEVEL, & TRY OUT
+         */
+        const GAME_DATA = {
+            levels: [
+                {
+                    id: 1,
+                    title: "Pulau Pencacahan",
+                    subtitle: "Aturan Penjumlahan, Perkalian & Faktorial",
+                    monsterName: "Kraken Raksasa",
+                    monsterEmoji: "🐙",
+                    monsterColor: "from-rose-600 to-purple-900",
+                    badgeIcon: "fa-anchor",
+                    materi: {
+                        intro: "Selamat datang di Pulau Pencacahan, Kapten! Untuk menaklukkan Kraken penjaga teluk ini, kamu harus menguasai seni menghitung banyaknya kemungkinan kejadian tanpa harus mendaftarnya satu per satu.",
+                        sections: [
+                            {
+                                heading: "1. Aturan Penjumlahan (Kejadian Saling Lepas)",
+                                content: "Digunakan jika terdapat beberapa pilihan kegiatan yang <strong>tidak dapat dilakukan secara bersamaan</strong> (kata kunci: <em>atau</em>). Jika kejadian pertama dapat terjadi dalam <em>m</em> cara dan kejadian kedua dalam <em>n</em> cara, maka totalnya adalah <strong>m + n</strong> cara.",
+                                example: "Contoh: Di pelabuhan tersedia 3 kapal kayu dan 4 perahu layar. Jika kamu hanya memilih 1 kendaraan untuk menyeberang, ada 3 + 4 = 7 pilihan."
+                            },
+                            {
+                                heading: "2. Aturan Perkalian (Kejadian Berurutan)",
+                                content: "Digunakan jika beberapa tahapan kegiatan harus dilakukan <strong>secara berurutan/bersamaan</strong> (kata kunci: <em>dan</em>). Jika tahap 1 ada <em>m</em> cara dan tahap 2 ada <em>n</em> cara, maka totalnya adalah <strong>m × n</strong> cara.",
+                                example: "Contoh: Dari Pulau A ke B ada 3 jalur laut, dan dari B ke C ada 4 jalur. Banyak rute perjalanan dari A ke C melalui B adalah 3 × 4 = 12 rute."
+                            },
+                            {
+                                heading: "3. Notasi Faktorial (n!)",
+                                content: "Perkalian bilangan asli berurutan dari <em>n</em> hingga 1. Ditulis <strong>n! = n × (n - 1) × (n - 2) × ... × 2 × 1</strong>. Catatan khusus: <strong>0! = 1</strong> dan <strong>1! = 1</strong>.",
+                                example: "Contoh: 5! = 5 × 4 × 3 × 2 × 1 = 120. Sedangkan 6! / 4! = (6 × 5 × 4!) / 4! = 30."
+                            }
+                        ]
+                    },
+                    questions: [
+                        {
+                            q: "Di dermaga Samudra Utara terdapat 4 kapal uap dan 5 kapal layar. Jika seorang navigator hanya dapat memilih satu kapal untuk berlayar, berapa banyak pilihan kapal yang tersedia?",
+                            options: ["9 pilihan", "20 pilihan", "15 pilihan", "10 pilihan"],
+                            answer: 0,
+                            explanation: "Karena navigator hanya memilih 1 kapal (kapal uap ATAU kapal layar), gunakan Aturan Penjumlahan: 4 + 5 = 9 pilihan."
+                        },
+                        {
+                            q: "Untuk mencapai Pulau Harta, kapal harus melewati 3 selat dari Pelabuhan Awal ke Teluk Karang, lalu 4 arus laut dari Teluk Karang ke Pulau Harta. Berapa banyak rute pelayaran yang dapat ditempuh?",
+                            options: ["7 rute", "12 rute", "24 rute", "9 rute"],
+                            answer: 1,
+                            explanation: "Perjalanan dilakukan secara berurutan (tahap 1 DAN tahap 2), sehingga menggunakan Aturan Perkalian: 3 × 4 = 12 rute."
+                        },
+                        {
+                            q: "Kapten menyiapkan sandi brankas peti harta karun yang terdiri dari 3 angka berbeda yang disusun dari angka {1, 2, 3, 4, 5}. Banyaknya susunan sandi yang mungkin adalah...",
+                            options: ["15 sandi", "60 sandi", "125 sandi", "20 sandi"],
+                            answer: 1,
+                            explanation: "Tersedia 5 angka untuk 3 posisi berbeda (tanpa pengulangan): Posisi 1 = 5 pilihan, Posisi 2 = 4 pilihan, Posisi 3 = 3 pilihan. Total = 5 × 4 × 3 = 60 sandi."
+                        },
+                        {
+                            q: "Nilai dari bentuk faktorial (7! × 2!) / 5! adalah...",
+                            options: ["42", "84", "21", "14"],
+                            answer: 1,
+                            explanation: "(7! × 2!) / 5! = (7 × 6 × 5! × 2 × 1) / 5! = 7 × 6 × 2 = 84."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Selat Permutasi",
+                    subtitle: "Permutasi Unsur Berbeda, Unsur Sama & Siklis",
+                    monsterName: "Ular Laut Serpent",
+                    monsterEmoji: "🐍",
+                    monsterColor: "from-emerald-600 to-teal-950",
+                    badgeIcon: "fa-dharmachakra",
+                    materi: {
+                        intro: "Hati-hati di Selat Permutasi! Arusnya berputar kencang dan Ular Laut Serpent menguji ketelitianmu dalam menyusun formasi. Ingat prinsip utama Permutasi: <strong>URUTAN SANGAT DIPERHATIKAN</strong> (AB ≠ BA).",
+                        sections: [
+                            {
+                                heading: "1. Permutasi r Unsur dari n Unsur Berbeda",
+                                content: "Digunakan untuk menyusun <em>r</em> objek dari <em>n</em> objek berbeda dengan memperhatikan urutan (misalnya: pemilihan jabatan ketua, wakil, sekretaris, atau juara lomba).<br>Rumus: <strong>P(n, r) = n! / (n - r)!</strong>",
+                                example: "Contoh: Memilih Kapten dan Juru Mudi dari 5 pelaut: P(5,2) = 5! / (5-2)! = 5 × 4 = 20 susunan."
+                            },
+                            {
+                                heading: "2. Permutasi dengan Unsur yang Sama",
+                                content: "Jika terdapat <em>n</em> unsur dengan <em>k₁, k₂, ...</em> unsur yang sama.<br>Rumus: <strong>P = n! / (k₁! × k₂! × ...)</strong>",
+                                example: "Contoh: Banyak susunan huruf dari kata 'KAPAL' (5 huruf, ada 2 huruf A) adalah 5! / 2! = 120 / 2 = 60 susunan."
+                            },
+                            {
+                                heading: "3. Permutasi Siklis (Melingkar)",
+                                content: "Digunakan untuk menentukan banyak cara menyusun <em>n</em> objek dalam posisi melingkar (seperti duduk mengelilingi meja bundar atau api unggun).<br>Rumus: <strong>P_siklis = (n - 1)!</strong>",
+                                example: "Contoh: 5 awak kapal duduk melingkar mengelilingi kompas utama. Banyak susunannya = (5 - 1)! = 4! = 24 cara."
+                            }
+                        ]
+                    },
+                    questions: [
+                        {
+                            q: "Dari 6 awak kapal terbaik, akan dipilih 3 orang untuk menduduki posisi berbeda yaitu sebagai Navigator, Pengintai, dan Penembak Meriam. Banyaknya susunan posisi yang mungkin adalah...",
+                            options: ["20 susunan", "120 susunan", "216 susunan", "18 susunan"],
+                            answer: 1,
+                            explanation: "Karena jabatan berbeda (urutan diperhatikan), gunakan Permutasi: P(6,3) = 6! / (6-3)! = 6 × 5 × 4 = 120 susunan."
+                        },
+                        {
+                            q: "Berapa banyak susunan kata berbeda yang dapat dibentuk dari huruf-huruf penyusun kata 'SAMUDRA'?",
+                            options: ["5.040 kata", "2.520 kata", "720 kata", "840 kata"],
+                            answer: 1,
+                            explanation: "Kata 'SAMUDRA' memiliki 7 huruf total, dengan huruf 'A' muncul sebanyak 2 kali. Maka P = 7! / 2! = 5.040 / 2 = 2.520 kata."
+                        },
+                        {
+                            q: "Enam perwira pelayaran mengadakan rapat darurat dengan duduk mengelilingi meja komando berbentuk bundar. Banyaknya cara mereka duduk melingkar adalah...",
+                            options: ["720 cara", "120 cara", "24 cara", "36 cara"],
+                            answer: 1,
+                            explanation: "Posisi duduk melingkar menggunakan Permutasi Siklis: (n - 1)! = (6 - 1)! = 5! = 120 cara."
+                        },
+                        {
+                            q: "Di tiang utama kapal akan dipasang 5 bendera sinyal secara vertikal yang terdiri dari 3 bendera merah identik dan 2 bendera kuning identik. Banyak formasi sinyal yang dapat dibuat adalah...",
+                            options: ["10 formasi", "20 formasi", "60 formasi", "120 formasi"],
+                            answer: 0,
+                            explanation: "Permutasi unsur sama: 5! / (3! × 2!) = 120 / (6 × 2) = 120 / 12 = 10 formasi."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Palung Kombinasi",
+                    subtitle: "Kombinasi & Pemilihannya Tanpa Urutan",
+                    monsterName: "Naga Laut Leviathan",
+                    monsterEmoji: "🐉",
+                    monsterColor: "from-indigo-700 to-slate-950",
+                    badgeIcon: "fa-gem",
+                    materi: {
+                        intro: "Kamu telah mencapai Palung Kombinasi yang dijaga Naga Laut Leviathan! Berbeda dengan Permutasi, pada Kombinasi <strong>URUTAN TIDAK DIPERHATIKAN</strong> (memilih Tim A & B sama saja dengan memilih Tim B & A).",
+                        sections: [
+                            {
+                                heading: "1. Konsep & Rumus Kombinasi",
+                                content: "Banyaknya cara memilih <em>r</em> unsur dari <em>n</em> unsur yang tersedia tanpa memperhatikan urutan pemilihannya.<br>Rumus: <strong>C(n, r) = n! / [r! × (n - r)!]</strong>",
+                                example: "Contoh: Memilih 3 pelaut dari 7 pelaut untuk misi rahasia (tanpa jabatan khusus): C(7,3) = 7! / (3! × 4!) = (7 × 6 × 5) / (3 × 2 × 1) = 35 cara."
+                            },
+                            {
+                                heading: "2. Perbedaan Kunci: Permutasi vs Kombinasi",
+                                content: "• Gunakan <strong>Permutasi</strong> jika soal menanyakan: jabatan berbeda (ketua/wakil), peringkat juara (1, 2, 3), susunan angka/huruf, atau posisi duduk.<br>• Gunakan <strong>Kombinasi</strong> jika soal menanyakan: memilih tim/regu tanpa jabatan, mengambil bola/kartu sekaligus, berjabat tangan, atau membuat garis dari titik.",
+                                example: "Tips Cepat: C(n, 1) = n, C(n, n) = 1, dan C(n, r) = C(n, n - r). Misalnya C(10, 8) = C(10, 2) = (10 × 9)/2 = 45."
+                            },
+                            {
+                                heading: "3. Kombinasi Kejadian Majemuk",
+                                content: "Jika kita harus memilih kelompok pertama DAN kelompok kedua secara bersamaan, kalikan hasil kombinasi masing-masing kelompok.",
+                                example: "Contoh: Memilih 2 perwira dari 4 perwira DAN 3 kelasi dari 5 kelasi: C(4,2) × C(5,3) = 6 × 10 = 60 tim."
+                            }
+                        ]
+                    },
+                    questions: [
+                        {
+                            q: "Dari 8 penjelajah tangguh di kapal, Kapten akan memilih 3 orang untuk membentuk tim ekspedisi darat (semua anggota memiliki tugas yang sama). Banyaknya tim berbeda yang dapat dibentuk adalah...",
+                            options: ["336 tim", "56 tim", "24 tim", "112 tim"],
+                            answer: 1,
+                            explanation: "Karena tidak ada pembagian jabatan (urutan tidak diperhatikan), gunakan Kombinasi: C(8,3) = 8! / (3! × 5!) = (8 × 7 × 6) / 6 = 56 tim."
+                        },
+                        {
+                            q: "Dalam sebuah peti harta karun terdapat 6 koin emas dan 4 koin perak. Jika diambil 3 koin sekaligus secara acak, banyaknya cara terambilnya 2 koin emas dan 1 koin perak adalah...",
+                            options: ["60 cara", "120 cara", "19 cara", "30 cara"],
+                            answer: 0,
+                            explanation: "Pilih 2 emas dari 6 DAN 1 perak dari 4: C(6,2) × C(4,1) = [(6×5)/2] × 4 = 15 × 4 = 60 cara."
+                        },
+                        {
+                            q: "Pada pertemuan aliansi bajak laut yang dihadiri oleh 9 kapten kapal, setiap kapten saling berjabat tangan satu sama lain tepat satu kali. Banyaknya jabat tangan yang terjadi adalah...",
+                            options: ["72 jabat tangan", "36 jabat tangan", "81 jabat tangan", "45 jabat tangan"],
+                            answer: 1,
+                            explanation: "Jabat tangan terjadi antara 2 orang tanpa memperhatikan urutan (A bersalaman dengan B sama dengan B bersalaman dengan A): C(9,2) = (9 × 8) / 2 = 36 jabat tangan."
+                        },
+                        {
+                            q: "Untuk menembakkan meriam super, dibutuhkan kombinasi 2 bubuk mesiu merah dari 5 jenis yang ada, atau 2 bubuk mesiu biru dari 4 jenis yang ada. Banyaknya cara memilih bubuk mesiu tersebut adalah...",
+                            options: ["16 cara", "60 cara", "10 cara", "20 cara"],
+                            answer: 0,
+                            explanation: "Kata kunci 'ATAU' berarti dijumlahkan: C(5,2) + C(4,2) = 10 + 6 = 16 cara."
+                        }
+                    ]
+                }
+            ],
+            tryoutQuestions: [
+                {
+                    q: "1. Seorang navigator memiliki 4 jaket pelayaran dan 5 topi kapten. Banyaknya pasangan jaket dan topi berbeda yang dapat ia kenakan adalah...",
+                    options: ["9 pasangan", "20 pasangan", "16 pasangan", "25 pasangan"],
+                    answer: 1
+                },
+                {
+                    q: "2. Dari angka-angka 2, 3, 5, 6, 7, dan 9 akan dibuat nomor lambung kapal yang terdiri atas 3 angka berlainan. Banyaknya nomor lambung yang lebih dari 500 adalah...",
+                    options: ["120 nomor", "80 nomor", "60 nomor", "100 nomor"],
+                    answer: 1
+                },
+                {
+                    q: "3. Nilai dari 8! / (6! × 2!) adalah...",
+                    options: ["28", "56", "14", "42"],
+                    answer: 0
+                },
+                {
+                    q: "4. Dalam suatu lomba dayung antar 7 kapal, akan diperebutkan gelar Juara 1, Juara 2, dan Juara 3. Banyaknya susunan pemenang yang mungkin adalah...",
+                    options: ["35 susunan", "210 susunan", "343 susunan", "21 susunan"],
+                    answer: 1
+                },
+                {
+                    q: "5. Banyaknya susunan huruf berbeda yang dapat dibentuk dari kata 'PELAUT' adalah...",
+                    options: ["120 susunan", "720 susunan", "360 susunan", "36 susunan"],
+                    answer: 1
+                },
+                {
+                    q: "6. Banyaknya susunan huruf berbeda yang dapat dibentuk dari kata 'OMBAK' dengan syarat huruf vokal selalu berdampingan adalah...",
+                    options: ["24 susunan", "48 susunan", "120 susunan", "60 susunan"],
+                    answer: 1
+                },
+                {
+                    q: "7. Kapten bersama 4 perwiranya duduk mengelilingi meja bundar di ruang peta. Jika Kapten harus selalu duduk di dekat jendela (posisi tetap), banyaknya cara duduk kelima orang tersebut adalah...",
+                    options: ["24 cara", "120 cara", "6 cara", "12 cara"],
+                    answer: 0
+                },
+                {
+                    q: "8. Dari 10 soal ujian navigasi, setiap taruna wajib mengerjakan 7 soal dengan syarat soal nomor 1 sampai 3 wajib dikerjakan. Banyaknya pilihan soal yang dapat diambil adalah...",
+                    options: ["35 pilihan", "21 pilihan", "120 pilihan", "15 pilihan"],
+                    answer: 0
+                },
+                {
+                    q: "9. Sebuah sekoci penyelamat hanya mampu memuat 4 orang. Jika terdapat 7 awak kapal di dek, banyaknya cara memilih awak yang masuk ke sekoci adalah...",
+                    options: ["840 cara", "35 cara", "28 cara", "210 cara"],
+                    answer: 1
+                },
+                {
+                    q: "10. Di dalam kantong kompas terdapat 5 batu rubi dan 3 batu safir. Jika diambil 2 batu sekaligus secara acak, banyaknya cara terambilnya kedua batu berwarna sama adalah...",
+                    options: ["13 cara", "15 cara", "28 cara", "10 cara"],
+                    answer: 0
+                }
+            ]
+        };
+
+        /**
+         * 3. STATE MANAGEMENT & APPLICATION CONTROLLER
+         */
+        const app = {
+            state: {
+                playerName: '',
+                playerClass: '',
+                currentView: 'welcome', // welcome, hub, level_materi, level_battle, reflection, tryout, certificate
+                completedLevels: [], // [1, 2, 3]
+                levelScores: {}, // {1: 100, 2: 75, ...}
+                activeLevelId: 1,
+                battleState: {
+                    qIndex: 0,
+                    playerHp: 100,
+                    monsterHp: 100,
+                    correctCount: 0,
+                    answered: false,
+                    selectedOption: null
+                },
+                reflection: {
+                    mood: '🤩',
+                    checkedConcepts: [],
+                    notes: '',
+                    submitted: false
+                },
+                tryoutState: {
+                    qIndex: 0,
+                    answers: [], // array of selected index
+                    score: 0,
+                    completed: false,
+                    startTime: null,
+                    durationSeconds: 0
+                }
+            },
+
+            init() {
+                this.loadProgress();
+                if (this.state.playerName && this.state.playerClass) {
+                    this.updateHeaderBadge();
+                    this.navigate('hub');
+                } else {
+                    this.navigate('welcome');
+                }
+            },
+
+            saveProgress() {
+                try {
+                    localStorage.setItem('kombinatorika_expedition_v1', JSON.stringify({
+                        playerName: this.state.playerName,
+                        playerClass: this.state.playerClass,
+                        completedLevels: this.state.completedLevels,
+                        levelScores: this.state.levelScores,
+                        reflection: this.state.reflection,
+                        tryoutState: this.state.tryoutState
+                    }));
+                } catch (e) {
+                    console.warn('LocalStorage tidak tersedia', e);
+                }
+            },
+
+            loadProgress() {
+                try {
+                    const saved = localStorage.getItem('kombinatorika_expedition_v1');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        this.state.playerName = parsed.playerName || '';
+                        this.state.playerClass = parsed.playerClass || '';
+                        this.state.completedLevels = parsed.completedLevels || [];
+                        this.state.levelScores = parsed.levelScores || {};
+                        if (parsed.reflection) this.state.reflection = parsed.reflection;
+                        if (parsed.tryoutState) this.state.tryoutState = parsed.tryoutState;
+                    }
+                } catch (e) {
+                    console.warn('Gagal memuat progress', e);
+                }
+            },
+
+            resetProgress() {
+                localStorage.removeItem('kombinatorika_expedition_v1');
+                this.state.playerName = '';
+                this.state.playerClass = '';
+                this.state.completedLevels = [];
+                this.state.levelScores = {};
+                this.state.reflection = { mood: '🤩', checkedConcepts: [], notes: '', submitted: false };
+                this.state.tryoutState = { qIndex: 0, answers: [], score: 0, completed: false, startTime: null, durationSeconds: 0 };
+                document.getElementById('header-player-badge').classList.add('hidden');
+                document.getElementById('btn-home-nav').classList.add('hidden');
+                this.navigate('welcome');
+                this.showToast('Data pelayaran telah diatur ulang!', 'info');
+            },
+
+            updateHeaderBadge() {
+                const badge = document.getElementById('header-player-badge');
+                const homeBtn = document.getElementById('btn-home-nav');
+                if (this.state.playerName) {
+                    badge.classList.remove('hidden');
+                    badge.classList.add('flex');
+                    homeBtn.classList.remove('hidden');
+                    document.getElementById('header-player-name').textContent = this.state.playerName;
+                    document.getElementById('header-player-class').textContent = this.state.playerClass;
+                }
+            },
+
+            showToast(msg, type = 'info') {
+                const box = document.getElementById('toast-box');
+                const icon = document.getElementById('toast-icon');
+                const text = document.getElementById('toast-message');
+                text.textContent = msg;
+
+                if (type === 'success') icon.className = 'fa-solid fa-circle-check text-emerald-400 text-xl';
+                else if (type === 'error') icon.className = 'fa-solid fa-skull-crossbones text-rose-400 text-xl';
+                else icon.className = 'fa-solid fa-compass text-amber-400 text-xl';
+
+                box.classList.remove('translate-x-full', 'opacity-0');
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => {
+                    box.classList.add('translate-x-full', 'opacity-0');
+                }, 3200);
+            },
+
+            openModal(id) {
+                audioEngine.playClick();
+                const el = document.getElementById(id);
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            },
+
+            closeModal(id) {
+                audioEngine.playClick();
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            },
+
+            navigate(view, param = null) {
+                audioEngine.playClick();
+                this.state.currentView = view;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                const container = document.getElementById('app-container');
+                switch (view) {
+                    case 'welcome':
+                        container.innerHTML = this.renderWelcome();
+                        break;
+                    case 'hub':
+                        container.innerHTML = this.renderHub();
+                        break;
+                    case 'level_materi':
+                        this.state.activeLevelId = param || this.state.activeLevelId;
+                        container.innerHTML = this.renderLevelMateri(this.state.activeLevelId);
+                        break;
+                    case 'level_battle':
+                        this.startBattle(param || this.state.activeLevelId);
+                        break;
+                    case 'reflection':
+                        container.innerHTML = this.renderReflection();
+                        break;
+                    case 'tryout':
+                        this.startTryout();
+                        break;
+                    case 'certificate':
+                        container.innerHTML = this.renderCertificate();
+                        setTimeout(() => this.drawCertificateCanvas(), 100);
+                        break;
+                }
+            },
+
+            /**
+             * VIEW 1: HALAMAN PEMBUKA (INPUT IDENTITAS KAPTEN)
+             */
+            renderWelcome() {
+                return `
+                <div class="max-w-xl mx-auto mt-4 sm:mt-10">
+                    <div class="bg-slate-900/85 backdrop-blur-md border-2 border-amber-500/50 rounded-3xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
+                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 text-4xl shadow-lg mb-4 animate-ship border-2 border-amber-200">
+                            <i class="fa-solid fa-sailboat"></i>
+                        </div>
+                        <span class="block text-xs font-bold uppercase tracking-widest text-sky-400 mb-1">Petualangan Matematika Interaktif</span>
+                        <h2 class="font-pirate text-2xl sm:text-4xl text-amber-400 mb-3">Ekspedisi Samudra Kombinatorika</h2>
+                        <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+                            Siapkan kompasmu, Kapten! Berlayarlah melintasi tiga pulau misterius, pelajari rahasia pencacahan, dan kalahkan para monster laut dengan meriam pengetahuanmu!
+                        </p>
+
+                        <form onsubmit="app.handleStartSubmit(event)" class="space-y-4 text-left">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                                    <i class="fa-solid fa-user-astronaut mr-1"></i> Nama Lengkap Kapten (Untuk Sertifikat)
+                                </label>
+                                <input type="text" id="input-player-name" required maxlength="45" placeholder="Contoh: Ahmad Budi Santoso"
+                                    value="${this.state.playerName}"
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-800 border-2 border-slate-600 focus:border-amber-400 focus:outline-none text-white font-semibold placeholder-slate-500 transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                                    <i class="fa-solid fa-graduation-cap mr-1"></i> Kelas / Asal Sekolah
+                                </label>
+                                <input type="text" id="input-player-class" required maxlength="30" placeholder="Contoh: XII IPA 2 / SMA Nusantara"
+                                    value="${this.state.playerClass}"
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-800 border-2 border-slate-600 focus:border-amber-400 focus:outline-none text-white font-semibold placeholder-slate-500 transition">
+                            </div>
+
+                            <div class="pt-3">
+                                <button type="submit" class="w-full btn-nautical py-3.5 rounded-xl text-base sm:text-lg flex items-center justify-center gap-2">
+                                    <span>Angkat Jangkar & Mulai Misi</span>
+                                    <i class="fa-solid fa-compass"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                `;
+            },
+
+            handleStartSubmit(e) {
+                e.preventDefault();
+                const nameVal = document.getElementById('input-player-name').value.trim();
+                const classVal = document.getElementById('input-player-class').value.trim();
+                if (!nameVal || !classVal) {
+                    this.showToast('Harap isi Nama dan Kelas terlebih dahulu!', 'error');
+                    return;
+                }
+                this.state.playerName = nameVal;
+                this.state.playerClass = classVal;
+                this.saveProgress();
+                this.updateHeaderBadge();
+                this.navigate('hub');
+                this.showToast(`Selamat berlayar, Kapten ${nameVal}!`, 'success');
+            },
+
+            /**
+             * VIEW 2: PETA UTAMA PELAYARAN (MAIN HUB - 4 UNSUR UTAMA)
+             */
+            renderHub() {
+                const allLevelsDone = this.state.completedLevels.length >= 3;
+                const progressPercent = Math.round((this.state.completedLevels.length / 3) * 100);
+
+                return `
+                <div class="space-y-6">
+                    <!-- Banner Sambutan & 4 Navigasi Unsur Wajib -->
+                    <div class="bg-slate-900/80 backdrop-blur-md border border-sky-500/30 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider mb-1">
+                                <i class="fa-solid fa-map-location-dot"></i> Peta Navigasi Ekspedisi
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Halo, Kapten <span class="text-amber-400">${this.state.playerName}</span>!</h2>
+                            <p class="text-slate-300 text-sm mt-1">Pilih tujuan pelayaranmu di bawah ini. Selesaikan 3 Pulau Materi untuk membuka ujian akhir melawan Raja Samudra!</p>
+                        </div>
+
+                        <!-- 4 Unsur Wajib Quick Menu -->
+                        <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+                            <button onclick="app.openModal('modal-tujuan')" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center justify-center gap-2 border border-indigo-400/50 transition">
+                                <i class="fa-solid fa-bullseye"></i> 1. Tujuan Belajar
+                            </button>
+                            <button onclick="document.getElementById('islands-grid').scrollIntoView({behavior:'smooth'})" class="flex-1 sm:flex-none bg-amber-600 hover:bg-amber-500 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center justify-center gap-2 border border-amber-300/50 transition">
+                                <i class="fa-solid fa-book-open"></i> 2 & 3. Materi & Battle
+                            </button>
+                            <button onclick="app.navigate('reflection')" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-500 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center justify-center gap-2 border border-teal-300/50 transition">
+                                <i class="fa-solid fa-feather-pointed"></i> 4. Refleksi
+                                ${this.state.reflection.submitted ? '<i class="fa-solid fa-circle-check text-amber-300"></i>' : ''}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Pelayaran -->
+                    <div class="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 w-full sm:w-auto">
+                            <span class="text-2xl">⛵</span>
+                            <div class="flex-grow">
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-sky-300">Progres Penaklukan Pulau</span>
+                                    <span class="text-amber-400">${this.state.completedLevels.length} / 3 Pulau (${progressPercent}%)</span>
+                                </div>
+                                <div class="w-full sm:w-64 h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                                    <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: ${progressPercent}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 text-xs">
+                            ${this.state.tryoutState.completed ? `
+                                <button onclick="app.navigate('certificate')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
+                                    <i class="fa-solid fa-award text-amber-300"></i> Lihat Sertifikat
+                                </button>
+                            ` : ''}
+                            <button onclick="app.resetProgress()" class="text-slate-400 hover:text-rose-400 underline px-2 py-1">
+                                Ganti Kapten
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grid 3 Pulau Level (Materi + Latihan Battle) -->
+                    <div id="islands-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${GAME_DATA.levels.map((lvl, index) => {
+                            const isCompleted = this.state.completedLevels.includes(lvl.id);
+                            const isUnlocked = lvl.id === 1 || this.state.completedLevels.includes(lvl.id - 1);
+                            const bestScore = this.state.levelScores[lvl.id] || 0;
+
+                            return `
+                            <div class="relative rounded-2xl border-2 ${isCompleted ? 'border-emerald-400/70 bg-slate-900/90' : isUnlocked ? 'border-amber-400/70 bg-slate-900/85' : 'border-slate-700 bg-slate-950/75 opacity-80'} p-6 flex flex-col justify-between shadow-xl transition-transform hover:-translate-y-1">
+                                <!-- Status Badge -->
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${isCompleted ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : isUnlocked ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-400'}">
+                                        Level ${lvl.id} ${isCompleted ? '• Ditaklukkan' : isUnlocked ? '• Terbuka' : '• Terkunci'}
+                                    </span>
+                                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${lvl.monsterColor} flex items-center justify-center text-xl shadow border border-white/20">
+                                        ${lvl.monsterEmoji}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 class="font-pirate text-xl text-amber-300 font-bold mb-1">${lvl.title}</h3>
+                                    <p class="text-xs text-sky-300 font-semibold mb-3">${lvl.subtitle}</p>
+                                    <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700 mb-4 text-xs text-slate-300 space-y-1">
+                                        <div class="flex justify-between">
+                                            <span>Penjaga Pulau:</span>
+                                            <span class="font-bold text-rose-400">${lvl.monsterName}</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Jumlah Tantangan:</span>
+                                            <span class="font-bold text-white">${lvl.questions.length} Soal Meriam</span>
+                                        </div>
+                                        ${isCompleted ? `
+                                        <div class="flex justify-between text-emerald-400 pt-1 border-t border-slate-700">
+                                            <span>Skor Terbaik:</span>
+                                            <span class="font-extrabold">${bestScore}%</span>
+                                        </div>` : ''}
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2">
+                                    ${isUnlocked ? `
+                                        <button onclick="app.navigate('level_materi', ${lvl.id})" class="w-full btn-nautical py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-scroll"></i> ${isCompleted ? 'Ulangi Materi & Battle' : 'Baca Materi & Serang'}
+                                        </button>
+                                    ` : `
+                                        <button disabled class="w-full bg-slate-800 text-slate-500 border border-slate-700 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-not-allowed">
+                                            <i class="fa-solid fa-lock"></i> Selesaikan Level ${lvl.id - 1} Dulu
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Bos Terakhir: TRY OUT AKHIR & SERTIFIKAT -->
+                    <div class="rounded-3xl border-2 ${allLevelsDone ? 'border-amber-400 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900' : 'border-slate-700 bg-slate-900/75'} p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+                            <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-5">
+                                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-700 flex items-center justify-center text-4xl shadow-lg border-2 border-amber-200 shrink-0 animate-monster">
+                                    👑
+                                </div>
+                                <div>
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold uppercase mb-2">
+                                        <i class="fa-solid fa-skull"></i> Ujian Akhir Ekspedisi
+                                    </div>
+                                    <h3 class="font-pirate text-2xl sm:text-3xl text-amber-400 mb-1">Try Out: Raja Samudra Abyssal</h3>
+                                    <p class="text-slate-300 text-sm max-w-2xl">
+                                        Taklukkan 10 soal komprehensif mencakup seluruh materi Kombinatorika untuk membuktikan kelayakanmu dan meraih <strong>Sertifikat Kelulusan Digital</strong> beserta gelar kehormatan pelayaran!
+                                    </p>
+                                    ${!allLevelsDone ? `
+                                        <p class="text-xs text-amber-300/90 mt-2 font-semibold">
+                                            <i class="fa-solid fa-circle-info mr-1"></i> Disarankan menyelesaikan Pulau 1, 2, dan 3 terlebih dahulu (atau klik tombol di samping jika ingin langsung mencoba).
+                                        </p>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-2.5 w-full md:w-auto shrink-0">
+                                <button onclick="app.navigate('tryout')" class="btn-nautical px-6 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-swords"></i> ${this.state.tryoutState.completed ? 'Ulangi Try Out Akhir' : 'Mulai Try Out Akhir'}
+                                </button>
+                                ${this.state.tryoutState.completed ? `
+                                    <button onclick="app.navigate('certificate')" class="btn-ocean px-6 py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-certificate text-amber-300"></i> Klaim & Cetak Sertifikat (Skor: ${this.state.tryoutState.score})
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            },
+
+            /**
+             * VIEW 3: MATERI LEVEL (GULUNGAN PERKAMEN SEBELUM BATTLE)
+             */
+            renderLevelMateri(levelId) {
+                const lvl = GAME_DATA.levels.find(l => l.id === levelId);
+                if (!lvl) return '';
+
+                return `
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <!-- Top Breadcrumb -->
+                    <div class="flex items-center justify-between">
+                        <button onclick="app.navigate('hub')" class="text-sky-300 hover:text-amber-300 text-sm font-bold flex items-center gap-2 transition">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Peta
+                        </button>
+                        <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+                            Pulau ${lvl.id} dari 3 • Gulungan Materi
+                        </span>
+                    </div>
+
+                    <!-- Gulungan Perkamen Materi -->
+                    <div class="parchment-box p-6 sm:p-10">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-amber-800/30 pb-5 mb-6">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase tracking-widest text-amber-800">Arsip Pengetahuan Pelayaran</span>
+                                <h2 class="font-pirate text-2xl sm:text-3xl font-bold text-amber-950">${lvl.title}</h2>
+                                <p class="text-sm font-semibold text-amber-900">${lvl.subtitle}</p>
+                            </div>
+                            <div class="flex items-center gap-3 bg-amber-900/15 px-4 py-2.5 rounded-2xl border border-amber-800/25">
+                                <span class="text-3xl">${lvl.monsterEmoji}</span>
+                                <div class="text-xs">
+                                    <span class="block text-amber-800 font-semibold">Target Lawan:</span>
+                                    <span class="font-extrabold text-rose-900 text-sm">${lvl.monsterName}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-amber-950 mb-6 leading-relaxed bg-white/50 p-4 rounded-xl border border-amber-800/20">
+                            ${lvl.materi.intro}
+                        </p>
+
+                        <div class="space-y-5">
+                            ${lvl.materi.sections.map(sec => `
+                                <div class="bg-amber-900/5 border border-amber-800/25 rounded-2xl p-5">
+                                    <h3 class="font-bold text-base sm:text-lg text-amber-950 mb-2">${sec.heading}</h3>
+                                    <p class="text-sm sm:text-base text-amber-950/90 leading-relaxed mb-3">${sec.content}</p>
+                                    <div class="bg-amber-800/15 border-l-4 border-amber-700 p-3 rounded-r-xl text-xs sm:text-sm font-medium text-amber-950">
+                                        <i class="fa-solid fa-lightbulb text-amber-700 mr-1.5"></i> ${sec.example}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t-2 border-amber-800/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <p class="text-xs sm:text-sm font-bold text-amber-900 text-center sm:text-left">
+                                <i class="fa-solid fa-fire text-rose-700 mr-1"></i> Sudah paham materinya? Isi meriammu dan hadapi ${lvl.monsterName}!
+                            </p>
+                            <button onclick="app.navigate('level_battle', ${lvl.id})" class="w-full sm:w-auto btn-nautical px-8 py-3.5 rounded-xl text-base flex items-center justify-center gap-2">
+                                <span>Mulai Pertarungan Monster!</span>
+                                <i class="fa-solid fa-burst"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            },
+
+            /**
+             * VIEW 4: BATTLE MODE (LATIHAN SOAL PER LEVEL)
+             */
+            startBattle(levelId) {
+                this.state.activeLevelId = levelId;
+                this.state.battleState = {
+                    qIndex: 0,
+                    playerHp: 100,
+                    monsterHp: 100,
+                    correctCount: 0,
+                    answered: false,
+                    selectedOption: null
+                };
+                this.renderBattleUI();
+            },
+
+            renderBattleUI() {
+                const lvl = GAME_DATA.levels.find(l => l.id === this.state.activeLevelId);
+                const bs = this.state.battleState;
+                const container = document.getElementById('app-container');
+
+                // Cek apakah pertarungan selesai (semua soal terjawab atau HP kapal habis)
+                if (bs.qIndex >= lvl.questions.length || bs.playerHp <= 0) {
+                    container.innerHTML = this.renderBattleResult(lvl, bs);
+                    return;
+                }
+
+                const currentQ = lvl.questions[bs.qIndex];
+                const optionLetters = ['A', 'B', 'C', 'D'];
+
+                container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-5">
+                    <!-- Header Pertarungan -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="app.navigate('level_materi', ${lvl.id})" class="text-sky-300 hover:text-amber-300 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-open"></i> Lihat Ulang Materi
+                        </button>
+                        <div class="px-3.5 py-1 rounded-full bg-slate-900 border border-amber-500/40 text-xs font-bold text-amber-300">
+                            ${lvl.title} • Meriam ke-${bs.qIndex + 1} dari ${lvl.questions.length}
+                        </div>
+                    </div>
+
+                    <!-- ARENA PERTARUNGAN VISUAL (KAPAL VS MONSTER) -->
+                    <div id="battle-arena" class="relative rounded-3xl bg-gradient-to-b from-sky-900/80 via-blue-950/90 to-slate-950 border-2 border-sky-400/30 p-5 sm:p-8 shadow-2xl overflow-hidden">
+                        <!-- Health Bars -->
+                        <div class="grid grid-cols-2 gap-4 sm:gap-10 mb-6 relative z-10">
+                            <!-- HP Kapal Pemain -->
+                            <div class="bg-slate-900/85 p-3 rounded-2xl border border-sky-400/40">
+                                <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1.5">
+                                    <span class="text-sky-300 truncate"><i class="fa-solid fa-ship mr-1"></i> Kapal ${this.state.playerName}</span>
+                                    <span class="text-emerald-400">${bs.playerHp}%</span>
+                                </div>
+                                <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-600">
+                                    <div class="h-full rounded-full transition-all duration-500 ${bs.playerHp > 40 ? 'bg-gradient-to-r from-emerald-500 to-sky-400' : 'bg-rose-500'}" style="width: ${bs.playerHp}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- HP Monster -->
+                            <div class="bg-slate-900/85 p-3 rounded-2xl border border-rose-400/40">
+                                <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1.5">
+                                    <span class="text-rose-300 truncate">${lvl.monsterName}</span>
+                                    <span class="text-rose-400">${Math.max(0, Math.round(bs.monsterHp))}%</span>
+                                </div>
+                                <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-600">
+                                    <div class="h-full bg-gradient-to-r from-rose-600 to-amber-500 rounded-full transition-all duration-500" style="width: ${Math.max(0, bs.monsterHp)}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sprite Visual Kapal & Monster -->
+                        <div class="flex items-center justify-between px-4 sm:px-14 py-4 relative z-10">
+                            <div id="sprite-player" class="text-center transition-transform">
+                                <div class="text-5xl sm:text-7xl animate-ship drop-shadow-[0_10px_10px_rgba(0,0,0,0.6)]">⛵</div>
+                                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-sky-950/90 text-sky-300 text-[11px] font-bold border border-sky-500/30">Meriam Siap</span>
+                            </div>
+
+                            <div class="text-center text-amber-400/60 font-pirate text-lg sm:text-2xl font-bold">
+                                VS
+                            </div>
+
+                            <div id="sprite-monster" class="text-center transition-transform">
+                                <div class="text-6xl sm:text-8xl animate-monster drop-shadow-[0_10px_15px_rgba(225,29,72,0.5)]">${lvl.monsterEmoji}</div>
+                                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-rose-950/90 text-rose-300 text-[11px] font-bold border border-rose-500/30">${lvl.monsterName}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KOTAK SOAL & PILIHAN JAWABAN -->
+                    <div class="bg-slate-900/90 backdrop-blur-md border-2 border-amber-500/40 rounded-3xl p-5 sm:p-7 shadow-xl">
+                        <p class="text-base sm:text-lg font-semibold text-white leading-relaxed mb-5">
+                            ${currentQ.q}
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${currentQ.options.map((opt, idx) => {
+                                let btnStyle = "bg-slate-800/90 hover:bg-slate-700 border-slate-600 text-slate-100";
+                                let badgeStyle = "bg-slate-700 text-amber-300";
+
+                                if (bs.answered) {
+                                    if (idx === currentQ.answer) {
+                                        btnStyle = "bg-emerald-900/80 border-emerald-400 text-white ring-2 ring-emerald-400/50";
+                                        badgeStyle = "bg-emerald-500 text-slate-950";
+                                    } else if (idx === bs.selectedOption) {
+                                        btnStyle = "bg-rose-900/80 border-rose-400 text-white";
+                                        badgeStyle = "bg-rose-500 text-white";
+                                    } else {
+                                        btnStyle = "bg-slate-800/40 border-slate-700/50 text-slate-500";
+                                    }
+                                }
+
+                                return `
+                                <button onclick="app.submitBattleAnswer(${idx})" ${bs.answered ? 'disabled' : ''}
+                                    class="p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3.5 ${btnStyle}">
+                                    <span class="w-8 h-8 rounded-xl ${badgeStyle} font-extrabold text-sm flex items-center justify-center shrink-0">
+                                        ${optionLetters[idx]}
+                                    </span>
+                                    <span class="text-sm sm:text-base font-semibold">${opt}</span>
+                                </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Kotak Pembahasan Setelah Menjawab -->
+                        ${bs.answered ? `
+                            <div class="mt-6 p-4 sm:p-5 rounded-2xl border-2 ${bs.selectedOption === currentQ.answer ? 'bg-emerald-950/70 border-emerald-500/50' : 'bg-rose-950/70 border-rose-500/50'} animate-fade-in">
+                                <div class="flex items-center gap-2 font-extrabold text-sm sm:text-base mb-1.5 ${bs.selectedOption === currentQ.answer ? 'text-emerald-300' : 'text-rose-300'}">
+                                    ${bs.selectedOption === currentQ.answer
+                                        ? '<i class="fa-solid fa-burst text-amber-400"></i> TEMBAKAN TELAK! Jawabanmu Benar!'
+                                        : '<i class="fa-solid fa-shield-halved text-rose-400"></i> SERANGAN BALASAN! Jawaban Belum Tepat'}
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+                                    <strong>Pembahasan:</strong> ${currentQ.explanation}
+                                </p>
+                                <div class="text-right">
+                                    <button onclick="app.nextBattleQuestion()" class="btn-nautical px-6 py-2.5 rounded-xl text-sm">
+                                        ${bs.qIndex + 1 < lvl.questions.length && bs.playerHp > 0 ? 'Lanjut Tembakan Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>' : 'Lihat Hasil Pertarungan <i class="fa-solid fa-flag-checkered ml-1"></i>'}
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                `;
+            },
+
+            submitBattleAnswer(selectedIdx) {
+                const bs = this.state.battleState;
+                if (bs.answered) return;
+
+                const lvl = GAME_DATA.levels.find(l => l.id === this.state.activeLevelId);
+                const currentQ = lvl.questions[bs.qIndex];
+                bs.answered = true;
+                bs.selectedOption = selectedIdx;
+
+                const isCorrect = selectedIdx === currentQ.answer;
+                const damagePerHit = Math.ceil(100 / lvl.questions.length);
+
+                if (isCorrect) {
+                    bs.correctCount++;
+                    bs.monsterHp = Math.max(0, bs.monsterHp - damagePerHit);
+                    audioEngine.playCannon();
+                    this.triggerCannonAnimation('player-to-monster');
+                } else {
+                    bs.playerHp = Math.max(0, bs.playerHp - 35);
+                    audioEngine.playDamage();
+                    this.triggerCannonAnimation('monster-to-player');
+                }
+
+                // Render ulang setelah efek tembakan singkat
+                setTimeout(() => {
+                    this.renderBattleUI();
+                }, 480);
+            },
+
+            triggerCannonAnimation(direction) {
+                const arena = document.getElementById('battle-arena');
+                const playerEl = document.getElementById('sprite-player');
+                const monsterEl = document.getElementById('sprite-monster');
+                if (!arena || !playerEl || !monsterEl) return;
+
+                const ball = document.createElement('div');
+                ball.className = 'cannonball';
+                arena.appendChild(ball);
+
+                const arenaRect = arena.getBoundingClientRect();
+                const pRect = playerEl.getBoundingClientRect();
+                const mRect = monsterEl.getBoundingClientRect();
+
+                const startX = direction === 'player-to-monster' ? (pRect.left - arenaRect.left + pRect.width / 2) : (mRect.left - arenaRect.left + mRect.width / 2);
+                const startY = direction === 'player-to-monster' ? (pRect.top - arenaRect.top + pRect.height / 2) : (mRect.top - arenaRect.top + mRect.height / 2);
+                const endX = direction === 'player-to-monster' ? (mRect.left - arenaRect.left + mRect.width / 2) : (pRect.left - arenaRect.left + pRect.width / 2);
+                const endY = direction === 'player-to-monster' ? (mRect.top - arenaRect.top + mRect.height / 2) : (pRect.top - arenaRect.top + pRect.height / 2);
+
+                ball.style.left = `${startX}px`;
+                ball.style.top = `${startY}px`;
+
+                requestAnimationFrame(() => {
+                    ball.style.left = `${endX}px`;
+                    ball.style.top = `${endY}px`;
+                });
+
+                setTimeout(() => {
+                    ball.remove();
+                    if (direction === 'player-to-monster') {
+                        monsterEl.classList.add('damage-hit');
+                    } else {
+                        playerEl.classList.add('damage-hit');
+                    }
+                }, 450);
+            },
+
+            nextBattleQuestion() {
+                audioEngine.playClick();
+                this.state.battleState.qIndex++;
+                this.state.battleState.answered = false;
+                this.state.battleState.selectedOption = null;
+                this.renderBattleUI();
+            },
+
+            renderBattleResult(lvl, bs) {
+                const scorePct = Math.round((bs.correctCount / lvl.questions.length) * 100);
+                const isVictory = bs.playerHp > 0 && scorePct >= 50;
+
+                if (isVictory) {
+                    audioEngine.playVictory();
+                    if (!this.state.completedLevels.includes(lvl.id)) {
+                        this.state.completedLevels.push(lvl.id);
+                    }
+                    const prevBest = this.state.levelScores[lvl.id] || 0;
+                    if (scorePct > prevBest) {
+                        this.state.levelScores[lvl.id] = scorePct;
+                    }
+                    this.saveProgress();
+                }
+
+                return `
+                <div class="max-w-xl mx-auto mt-6">
+                    <div class="bg-slate-900/90 border-2 ${isVictory ? 'border-emerald-400' : 'border-rose-500'} rounded-3xl p-8 text-center shadow-2xl">
+                        <div class="text-6xl mb-4">${isVictory ? '🏆' : '💥'}</div>
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${isVictory ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                            ${isVictory ? 'Pulau Berhasil Ditaklukkan!' : 'Kapal Mengalami Kerusakan Berat!'}
+                        </span>
+                        <h2 class="font-pirate text-2xl sm:text-3xl text-amber-400 mt-2 mb-2">
+                            ${isVictory ? `${lvl.monsterName} Berhasil Dikalahkan!` : 'Jangan Menyerah, Kapten!'}
+                        </h2>
+                        <p class="text-slate-300 text-sm mb-6">
+                            ${isVictory
+                                ? `Luar biasa! Kamu menjawab benar ${bs.correctCount} dari ${lvl.questions.length} soal dengan akurasi ${scorePct}%.`
+                                : `Kamu menjawab benar ${bs.correctCount} dari ${lvl.questions.length} soal (${scorePct}%). Pelajari kembali gulungan materi lalu serang lagi!`}
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                            <button onclick="app.navigate('level_materi', ${lvl.id})" class="btn-ocean px-5 py-3 rounded-xl text-sm">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Ulangi Materi & Battle
+                            </button>
+                            <button onclick="app.navigate('hub')" class="btn-nautical px-6 py-3 rounded-xl text-sm">
+                                Kembali ke Peta Utama <i class="fa-solid fa-map ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            },
+
+            /**
+             * VIEW 5: REFLEKSI PEMBELAJARAN (UNSUR WAJIB KE-4)
+             */
+            renderReflection() {
+                const moods = [
+                    { emoji: '🤩', label: 'Sangat Paham & Seru' },
+                    { emoji: '😊', label: 'Cukup Paham' },
+                    { emoji: '🤔', label: 'Masih Perlu Latihan' },
+                    { emoji: '😅', label: 'Agak Menantang' }
+                ];
+                const concepts = [
+                    'Membedakan Aturan Penjumlahan dan Aturan Perkalian',
+                    'Menghitung nilai Notasi Faktorial (n!)',
+                    'Menyelesaikan soal Permutasi (urutan diperhatikan)',
+                    'Menyelesaikan Permutasi Unsur Sama dan Permutasi Siklis',
+                    'Menyelesaikan soal Kombinasi (urutan tidak diperhatikan)'
+                ];
+
+                return `
+                <div class="max-w-3xl mx-auto space-y-6">
+                    <div class="flex items-center justify-between">
+                        <button onclick="app.navigate('hub')" class="text-sky-300 hover:text-amber-300 text-sm font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Peta
+                        </button>
+                        <span class="px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-300 text-xs font-bold">
+                            Unsur ke-4 • Jurnal Kapten
+                        </span>
+                    </div>
+
+                    <div class="parchment-box p-6 sm:p-8">
+                        <div class="flex items-center gap-3 border-b-2 border-amber-800/30 pb-4 mb-6">
+                            <div class="w-12 h-12 rounded-2xl bg-teal-800 text-white flex items-center justify-center text-2xl shadow">
+                                <i class="fa-solid fa-feather-pointed"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Catatan Perjalanan</span>
+                                <h2 class="font-pirate text-2xl font-bold text-amber-950">Refleksi Pembelajaran</h2>
+                            </div>
+                        </div>
+
+                        <form onsubmit="app.saveReflection(event)" class="space-y-6">
+                            <!-- 1. Perasaan Belajar -->
+                            <div>
+                                <label class="block font-bold text-sm sm:text-base text-amber-950 mb-3">
+                                    1. Bagaimana perasaanmu selama menjelajahi Samudra Kombinatorika?
+                                </label>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    ${moods.map(m => `
+                                        <button type="button" onclick="app.selectMood('${m.emoji}')"
+                                            class="p-3 rounded-2xl border-2 text-center transition ${this.state.reflection.mood === m.emoji ? 'bg-amber-600/20 border-amber-700 scale-105 shadow' : 'bg-white/60 border-amber-800/20 hover:bg-white'}">
+                                            <div class="text-3xl mb-1">${m.emoji}</div>
+                                            <div class="text-xs font-bold text-amber-950">${m.label}</div>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 2. Checklist Konsep -->
+                            <div>
+                                <label class="block font-bold text-sm sm:text-base text-amber-950 mb-3">
+                                    2. Centang konsep Kombinatorika yang sudah kamu kuasai:
+                                </label>
+                                <div class="space-y-2">
+                                    ${concepts.map((c, idx) => {
+                                        const isChecked = this.state.reflection.checkedConcepts.includes(c);
+                                        return `
+                                        <label class="flex items-center gap-3 p-3 rounded-xl bg-white/60 border border-amber-800/20 cursor-pointer hover:bg-white transition">
+                                            <input type="checkbox" value="${c}" ${isChecked ? 'checked' : ''}
+                                                onchange="app.toggleReflectionConcept(this)"
+                                                class="w-5 h-5 accent-teal-700 rounded">
+                                            <span class="text-sm font-medium text-amber-950">${c}</span>
+                                        </label>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 3. Catatan Singkat -->
+                            <div>
+                                <label class="block font-bold text-sm sm:text-base text-amber-950 mb-2">
+                                    3. Tuliskan hal paling berkesan atau strategi membedakan Permutasi & Kombinasi menurut versimu:
+                                </label>
+                                <textarea id="reflection-notes" rows="3" required placeholder="Contoh: Sekarang saya paham bahwa jika ada jabatan ketua/wakil pakai Permutasi, sedangkan memilih anggota tim biasa pakai Kombinasi..."
+                                    class="w-full p-3.5 rounded-xl bg-white/80 border-2 border-amber-800/30 focus:border-teal-700 focus:outline-none text-amber-950 text-sm font-medium">${this.state.reflection.notes}</textarea>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                                ${this.state.reflection.submitted ? `
+                                    <span class="text-xs font-bold text-emerald-800 bg-emerald-200/70 px-3 py-1.5 rounded-lg">
+                                        <i class="fa-solid fa-circle-check mr-1"></i> Jurnal refleksi tersimpan!
+                                    </span>
+                                ` : '<span></span>'}
+                                <button type="submit" class="w-full sm:w-auto btn-nautical px-7 py-3 rounded-xl text-sm">
+                                    Simpan Jurnal Refleksi <i class="fa-solid fa-floppy-disk ml-1"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                `;
+            },
+
+            selectMood(emoji) {
+                audioEngine.playClick();
+                this.state.reflection.mood = emoji;
+                this.navigate('reflection');
+            },
+
+            toggleReflectionConcept(checkbox) {
+                const val = checkbox.value;
+                const list = this.state.reflection.checkedConcepts;
+                if (checkbox.checked) {
+                    if (!list.includes(val)) list.push(val);
+                } else {
+                    this.state.reflection.checkedConcepts = list.filter(item => item !== val);
+                }
+            },
+
+            saveReflection(e) {
+                e.preventDefault();
+                this.state.reflection.notes = document.getElementById('reflection-notes').value.trim();
+                this.state.reflection.submitted = true;
+                this.saveProgress();
+                audioEngine.playVictory();
+                this.showToast('Jurnal refleksi berhasil disimpan ke catatan ekspedisi!', 'success');
+                this.navigate('reflection');
+            },
+
+            /**
+             * VIEW 6: TRY OUT AKHIR (10 SOAL KOMPREHENSIF)
+             */
+            startTryout() {
+                this.state.tryoutState = {
+                    qIndex: 0,
+                    answers: new Array(GAME_DATA.tryoutQuestions.length).fill(null),
+                    score: 0,
+                    completed: false,
+                    startTime: Date.now(),
+                    durationSeconds: 0
+                };
+                this.renderTryoutUI();
+            },
+
+            renderTryoutUI() {
+                const ts = this.state.tryoutState;
+                const questions = GAME_DATA.tryoutQuestions;
+                const currentQ = questions[ts.qIndex];
+                const letters = ['A', 'B', 'C', 'D'];
+                const container = document.getElementById('app-container');
+
+                container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-5">
+                    <!-- Header Try Out -->
+                    <div class="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">👑</span>
+                            <div>
+                                <h2 class="font-pirate text-lg sm:text-xl text-amber-400">Try Out: Raja Samudra Abyssal</h2>
+                                <p class="text-xs text-slate-300">Jawab seluruh 10 soal untuk memperoleh Sertifikat Kelulusan</p>
+                            </div>
+                        </div>
+                        <button onclick="app.navigate('hub')" class="text-xs text-slate-400 hover:text-rose-400 font-bold px-3 py-1.5 rounded-lg border border-slate-700">
+                            Batalkan Ujian
+                        </button>
+                    </div>
+
+                    <!-- Navigasi Nomor Soal (1-10) -->
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        ${questions.map((_, idx) => {
+                            const isCurrent = idx === ts.qIndex;
+                            const isAnswered = ts.answers[idx] !== null;
+                            return `
+                            <button onclick="app.jumpTryoutQuestion(${idx})"
+                                class="w-9 h-9 rounded-xl font-bold text-xs transition border-2 ${isCurrent ? 'bg-amber-500 text-slate-950 border-white scale-110' : isAnswered ? 'bg-sky-700 text-white border-sky-400' : 'bg-slate-800 text-slate-400 border-slate-700'}">
+                                ${idx + 1}
+                            </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Kartu Soal Try Out -->
+                    <div class="bg-slate-900/90 backdrop-blur-md border-2 border-sky-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                        <div class="flex justify-between items-center text-xs font-bold text-sky-400 mb-3">
+                            <span>SOAL NOMOR ${ts.qIndex + 1} DARI ${questions.length}</span>
+                            <span>Terjawab: ${ts.answers.filter(a => a !== null).length} / ${questions.length}</span>
+                        </div>
+
+                        <p class="text-base sm:text-lg font-semibold text-white leading-relaxed mb-6">
+                            ${currentQ.q}
+                        </p>
+
+                        <div class="space-y-3">
+                            ${currentQ.options.map((opt, idx) => {
+                                const isSelected = ts.answers[ts.qIndex] === idx;
+                                return `
+                                <button onclick="app.selectTryoutOption(${idx})"
+                                    class="w-full p-4 rounded-2xl border-2 text-left transition flex items-center gap-3.5 ${isSelected ? 'bg-amber-500/20 border-amber-400 text-white shadow-lg' : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200'}">
+                                    <span class="w-8 h-8 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 ${isSelected ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-amber-300'}">
+                                        ${letters[idx]}
+                                    </span>
+                                    <span class="text-sm sm:text-base font-medium">${opt}</span>
+                                </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Tombol Navigasi Soal -->
+                        <div class="mt-8 pt-5 border-t border-slate-800 flex items-center justify-between gap-3">
+                            <button onclick="app.jumpTryoutQuestion(${ts.qIndex - 1})" ${ts.qIndex === 0 ? 'disabled' : ''}
+                                class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white text-sm font-bold transition">
+                                <i class="fa-solid fa-chevron-left mr-1"></i> Sebelumnya
+                            </button>
+
+                            ${ts.qIndex < questions.length - 1 ? `
+                                <button onclick="app.jumpTryoutQuestion(${ts.qIndex + 1})" class="btn-ocean px-6 py-2.5 rounded-xl text-sm">
+                                    Selanjutnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                                </button>
+                            ` : `
+                                <button onclick="app.finishTryout()" class="btn-nautical px-6 py-3 rounded-xl text-sm sm:text-base">
+                                    Selesaikan Try Out & Terbitkan Sertifikat <i class="fa-solid fa-award ml-1"></i>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+                `;
+            },
+
+            selectTryoutOption(idx) {
+                audioEngine.playClick();
+                this.state.tryoutState.answers[this.state.tryoutState.qIndex] = idx;
+                this.renderTryoutUI();
+            },
+
+            jumpTryoutQuestion(idx) {
+                if (idx < 0 || idx >= GAME_DATA.tryoutQuestions.length) return;
+                audioEngine.playClick();
+                this.state.tryoutState.qIndex = idx;
+                this.renderTryoutUI();
+            },
+
+            finishTryout() {
+                const ts = this.state.tryoutState;
+                const unanswered = ts.answers.filter(a => a === null).length;
+                if (unanswered > 0) {
+                    this.showToast(`Masih ada ${unanswered} soal yang belum dijawab! Periksa nomor di atas.`, 'error');
+                    return;
+                }
+
+                let correct = 0;
+                GAME_DATA.tryoutQuestions.forEach((q, idx) => {
+                    if (ts.answers[idx] === q.answer) correct++;
+                });
+
+                ts.score = correct * 10;
+                ts.completed = true;
+                ts.durationSeconds = Math.max(1, Math.round((Date.now() - ts.startTime) / 1000));
+                this.saveProgress();
+                audioEngine.playVictory();
+                this.navigate('certificate');
+            },
+
+            /**
+             * VIEW 7: SERTIFIKAT KELULUSAN DIGITAL (NAMA, KELAS, GELAR KHUSUS, UCAPAN TERIMA KASIH)
+             */
+            getHonoraryTitle(score) {
+                if (score >= 90) return {
+                    title: "Laksamana Agung Kombinatorika",
+                    desc: "Penguasa Tertinggi Strategi Pencacahan, Permutasi, dan Kombinasi Samudra"
+                };
+                if (score >= 75) return {
+                    title: "Kapten Navigator Samudra",
+                    desc: "Ahli Pemetaan Peluang & Ketepatan Formasi Matematika"
+                };
+                if (score >= 60) return {
+                    title: "Perwira Penjelajah Lautan",
+                    desc: "Penakluk Tantangan Kaidah Pencacahan yang Tangguh"
+                };
+                return {
+                    title: "Kadet Petualang Samudra",
+                    desc: "Penjelajah Muda yang Berani Menempuh Misi Kombinatorika"
+                };
+            },
+
+            renderCertificate() {
+                const score = this.state.tryoutState.score || 0;
+                const honor = this.getHonoraryTitle(score);
+                const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+                return `
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <!-- Action Bar Atas (Tidak Tercetak) -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-4 rounded-2xl border border-amber-500/40 no-print">
+                        <button onclick="app.navigate('hub')" class="text-sky-300 hover:text-amber-300 text-sm font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Peta
+                        </button>
+
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="app.downloadCertificatePNG()" class="btn-ocean px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-download"></i> Unduh Gambar (PNG)
+                            </button>
+                            <button onclick="window.print()" class="btn-nautical px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAMPILAN SERTIFIKAT ELEGAN (PRINTABLE) -->
+                    <div id="certificate-print-area" class="bg-[#fffdf7] text-slate-900 rounded-2xl p-3 sm:p-6 shadow-2xl border-8 border-double border-amber-600 relative overflow-hidden">
+                        <div class="border-2 border-amber-500/70 rounded-xl p-6 sm:p-10 text-center relative">
+                            <!-- Ornamen Sudut -->
+                            <div class="text-amber-600 text-3xl sm:text-4xl mb-2">⚓ 🧭 ⚓</div>
+                            <p class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-amber-800">
+                                Ekspedisi Samudra Kombinatorika
+                            </p>
+                            <h1 class="font-pirate text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 mt-2 mb-3 tracking-wide">
+                                SERTIFIKAT PENGHARGAAN
+                            </h1>
+                            <div class="w-40 h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto mb-5"></div>
+
+                            <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                                Dengan bangga diberikan kepada penjelajah samudra:
+                            </p>
+
+                            <!-- NAMA PESERTA -->
+                            <h2 class="font-pirate text-2xl sm:text-4xl font-bold text-amber-800 mt-2 mb-1 underline decoration-amber-400 decoration-2 underline-offset-8">
+                                ${this.state.playerName}
+                            </h2>
+
+                            <!-- KELAS PESERTA -->
+                            <p class="text-sm sm:text-base font-bold text-slate-700 mt-2 mb-5">
+                                Kelas / Satuan Pendidikan: <span class="text-sky-900">${this.state.playerClass}</span>
+                            </p>
+
+                            <!-- GELAR KHUSUS -->
+                            <div class="inline-block bg-gradient-to-r from-amber-100 via-amber-200/80 to-amber-100 border-2 border-amber-500 rounded-2xl px-6 py-3 mb-5 shadow-sm">
+                                <span class="block text-[11px] font-extrabold uppercase tracking-widest text-amber-900"> Dianugerahi Gelar Kehormatan:</span>
+                                <span class="font-pirate text-lg sm:text-2xl font-black text-amber-950">“${honor.title}”</span>
+                                <span class="block text-xs text-amber-900 font-medium mt-0.5">${honor.desc}</span>
+                            </div>
+
+                            <!-- UCAPAN TERIMA KASIH ATAS PARTISIPASI -->
+                            <p class="max-w-2xl mx-auto text-xs sm:text-sm text-slate-700 leading-relaxed italic mb-6">
+                                "Terima kasih yang sebesar-besarnya atas partisipasi aktif, keberanian, dan ketekunanmu dalam menyelesaikan seluruh rangkaian perjalanan misi <strong>Ekspedisi Samudra Kombinatorika</strong>—mulai dari Pulau Pencacahan, Selat Permutasi, Palung Kombinasi, hingga menaklukkan ujian akhir dengan skor <strong>${score} / 100</strong>. Semoga ilmu yang diperoleh menjadi kompas berharga dalam setiap petualangan belajarmu!"
+                            </p>
+
+                            <!-- Footer Tanda Tangan & Stempel -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 items-end gap-6 pt-4 border-t border-amber-300/80 text-xs text-slate-700">
+                                <div class="text-center sm:text-left">
+                                    <p class="font-bold text-slate-800">Tanggal Kelulusan:</p>
+                                    <p>${today}</p>
+                                    <p class="mt-1 font-bold text-emerald-700">Skor Akhir Try Out: ${score} / 100</p>
+                                </div>
+
+                                <div class="flex flex-col items-center justify-center">
+                                    <div class="w-16 h-16 rounded-full border-4 border-double border-amber-600 bg-amber-50 flex items-center justify-center text-amber-700 font-pirate font-black text-xs text-center shadow-inner">
+                                        LULUS<br>MISI
+                                    </div>
+                                </div>
+
+                                <div class="text-center sm:text-right">
+                                    <p class="font-bold text-slate-800">Dewan Navigasi Matematika</p>
+                                    <p class="font-pirate text-sm text-amber-900 mt-4 font-bold">Kapten Utama Ekspedisi</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Tersembunyi untuk Generate PNG -->
+                    <canvas id="cert-canvas" width="1200" height="850" class="hidden"></canvas>
+                </div>
+                `;
+            },
+
+            drawCertificateCanvas() {
+                const canvas = document.getElementById('cert-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const score = this.state.tryoutState.score || 0;
+                const honor = this.getHonoraryTitle(score);
+                const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+                // Background Perkamen Cerah
+                ctx.fillStyle = '#fffdf7';
+                ctx.fillRect(0, 0, 1200, 850);
+
+                // Bingkai Emas Ganda
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 14;
+                ctx.strokeRect(30, 30, 1140, 790);
+
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(52, 52, 1096, 746);
+
+                // Header
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#92400e';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.fillText('EKSPEDISI SAMUDRA KOMBINATORIKA', 600, 120);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 52px Georgia, serif';
+                ctx.fillText('SERTIFIKAT PENGHARGAAN', 600, 185);
+
+                // Garis pemisah
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(400, 210);
+                ctx.lineTo(800, 210);
+                ctx.stroke();
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '22px sans-serif';
+                ctx.fillText('Diberikan dengan bangga kepada:', 600, 260);
+
+                // Nama Peserta
+                ctx.fillStyle = '#92400e';
+                ctx.font = 'bold 46px Georgia, serif';
+                ctx.fillText(this.state.playerName, 600, 325);
+
+                // Kelas
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 24px sans-serif';
+                ctx.fillText(`Kelas / Sekolah: ${this.state.playerClass}`, 600, 375);
+
+                // Kotak Gelar Khusus
+                ctx.fillStyle = '#fef3c7';
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(220, 405, 760, 115, 20);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#78350f';
+                ctx.font = 'bold 16px sans-serif';
+                ctx.fillText('DIANUGERAHI GELAR KEHORMATAN:', 600, 438);
+
+                ctx.fillStyle = '#451a03';
+                ctx.font = 'bold 34px Georgia, serif';
+                ctx.fillText(`“${honor.title}”`, 600, 480);
+
+                ctx.fillStyle = '#78350f';
+                ctx.font = '16px sans-serif';
+                ctx.fillText(honor.desc, 600, 508);
+
+                // Ucapan Terima Kasih (Multi-line wrapping)
+                ctx.fillStyle = '#334155';
+                ctx.font = 'italic 20px Georgia, serif';
+                const thanksText = `Terima kasih atas partisipasi aktif, keberanian, dan ketekunanmu dalam menyelesaikan perjalanan misi Ekspedisi Samudra Kombinatorika dengan perolehan skor akhir ${score} / 100. Semoga ilmu ini menjadi kompas berharga dalam petualangan belajarmu!`;
+                this.wrapCanvasText(ctx, thanksText, 600, 575, 920, 30);
+
+                // Footer
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillText(`Tanggal: ${today}`, 100, 725);
+                ctx.fillStyle = '#047857';
+                ctx.fillText(`Skor Akhir Try Out: ${score} / 100`, 100, 755);
+
+                // Stempel Tengah
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(600, 735, 45, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = '#b45309';
+                ctx.font = 'bold 16px Georgia, serif';
+                ctx.fillText('LULUS', 600, 732);
+                ctx.fillText('MISI', 600, 752);
+
+                // Tanda Tangan Kanan
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillText('Dewan Navigasi Matematika', 1100, 725);
+                ctx.fillStyle = '#92400e';
+                ctx.font = 'bold 20px Georgia, serif';
+                ctx.fillText('Kapten Utama Ekspedisi', 1100, 758);
+            },
+
+            wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+                const words = text.split(' ');
+                let line = '';
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && n > 0) {
+                        ctx.fillText(line, x, y);
+                        line = words[n] + ' ';
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line, x, y);
+            },
+
+            downloadCertificatePNG() {
+                audioEngine.playClick();
+                this.drawCertificateCanvas();
+                const canvas = document.getElementById('cert-canvas');
+                if (!canvas) return;
+                const link = document.createElement('a');
+                const safeName = this.state.playerName.replace(/[^a-zA-Z0-9]/g, '_');
+                link.download = `Sertifikat_Kombinatorika_${safeName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                this.showToast('Sertifikat berhasil diunduh sebagai gambar PNG!', 'success');
+            }
+        };
+
+        // Jalankan aplikasi setelah halaman dimuat
+        window.onload = function () {
+            app.init();
+        };
+    </script>
+</body>
+</html>
